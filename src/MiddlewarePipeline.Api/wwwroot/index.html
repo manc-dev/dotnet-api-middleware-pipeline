@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Middleware Pipeline - static file demo</title>
+  <!-- An external stylesheet is allowed by "default-src 'self'". An inline <style> block would be blocked. -->
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <main>
+    <h1>Served by the static file middleware</h1>
+    <p>
+      No controller ran for this page. <code>UseStaticFiles()</code> found a matching file in
+      <code>wwwroot</code> and short-circuited the pipeline before routing.
+    </p>
+    <p>The API index, which <em>is</em> served by a controller, is at <a href="/">/</a>.</p>
+  </main>
+</body>
+</html>

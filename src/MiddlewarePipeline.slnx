@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MiddlewarePipeline.Api/MiddlewarePipeline.Api.csproj" />
+  <Project Path="MiddlewarePipeline.Api.Tests/MiddlewarePipeline.Api.Tests.csproj" />
+</Solution>

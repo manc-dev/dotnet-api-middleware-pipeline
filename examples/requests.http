@@ -1,0 +1,137 @@
+# Works in Visual Studio, Rider and VS Code (with the REST Client extension).
+# Start the API first, from the src folder: dotnet run --project MiddlewarePipeline.Api
+
+@host = http://localhost:5080
+
+### Index of all endpoints
+GET {{host}}/
+
+### ========== Products ==========
+
+### 200
+GET {{host}}/api/products
+
+### 404 as Problem Details
+GET {{host}}/api/products/99
+
+### 201 with a Location header
+POST {{host}}/api/products
+Content-Type: application/json
+
+{ "name": "Webcam", "price": 59.90 }
+
+### 400: validated by [ApiController], not by middleware
+POST {{host}}/api/products
+Content-Type: application/json
+
+{ "name": "", "price": 0 }
+
+### ========== Custom middleware ==========
+
+### Correlation id: generated
+GET {{host}}/api/diagnostics/correlation-id
+
+### Correlation id: propagated
+GET {{host}}/api/diagnostics/correlation-id
+X-Correlation-ID: 7f1c2c1e-6a0f-4c57-9a3e-2d9d4a3b8c11
+
+### Correlation id: invalid, so it is replaced
+GET {{host}}/api/diagnostics/correlation-id
+X-Correlation-ID: not-a-guid
+
+### Exception handling: 500
+GET {{host}}/api/diagnostics/error
+
+### Exception handling: 504
+GET {{host}}/api/diagnostics/error?kind=timeout
+
+### Timing: above the threshold, so a warning is logged
+GET {{host}}/api/diagnostics/slow?delayMs=800
+
+### Security headers, on a static file
+GET {{host}}/index.html
+
+### Maintenance mode: 503 once Maintenance:Enabled is true in appsettings.json
+GET {{host}}/api/products
+
+### Maintenance mode: health checks still work
+GET {{host}}/health/live
+
+### ========== Execution order: watch the console of the API ==========
+
+### A, B, C, controller, C, B, A
+GET {{host}}/api/diagnostics/pipeline-order
+
+### B short-circuits
+GET {{host}}/api/diagnostics/pipeline-order?stopAt=B
+
+### ========== Use, Run, Map, MapWhen, UseWhen ==========
+
+### Use
+GET {{host}}/demos/use
+
+### Run
+GET {{host}}/demos/run
+
+### Map
+GET {{host}}/demos/map
+
+### Map, nested
+GET {{host}}/demos/map/nested/x
+
+### No branch: the controller answers
+GET {{host}}/api/branching
+
+### MapWhen: the controller does not run
+GET {{host}}/api/branching
+X-Demo-Branch: mapwhen
+
+### UseWhen: additional header, and the controller runs
+GET {{host}}/api/branching?useWhen=true
+
+### ========== Built-in middleware ==========
+
+### Authentication: 401
+GET {{host}}/api/secure/profile
+
+### Authentication: 200
+GET {{host}}/api/secure/profile
+X-Api-Key: demo-reader-key
+
+### Authorization: 403
+GET {{host}}/api/secure/admin
+X-Api-Key: demo-reader-key
+
+### Authorization: 200
+GET {{host}}/api/secure/admin
+X-Api-Key: demo-admin-key
+
+### Rate limiting: send it 6 times within 10 seconds to get a 429
+GET {{host}}/api/diagnostics/rate-limited
+
+### Output caching: send it twice, generatedAt does not change
+GET {{host}}/api/caching/output
+
+### Response caching: same effect, driven by Cache-Control
+GET {{host}}/api/caching/response
+
+### Response caching: the client asks for a fresh response
+GET {{host}}/api/caching/response
+Cache-Control: no-cache
+
+### Response compression: look for Content-Encoding
+GET {{host}}/api/products
+Accept-Encoding: br
+
+### CORS: preflight from an allowed origin
+OPTIONS {{host}}/api/products
+Origin: http://localhost:5173
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type
+
+### CORS: another origin. Still 200, but without CORS headers: only browsers enforce it
+GET {{host}}/api/products
+Origin: http://evil.example
+
+### Health: readiness
+GET {{host}}/health/ready
